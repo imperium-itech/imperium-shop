@@ -3,111 +3,561 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090909">
 <title>IMPERIUM TECH</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
+:root{
+--gold:#d4af37;
+--muted:#999;
+--bg:#090909;
+--card:#151515;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif;padding-bottom:100px}
-header{text-align:center;padding:24px;color:#d4af37;font-size:25px;font-weight:bold;letter-spacing:3px}
-.hero{margin:15px;padding:30px 20px;background:linear-gradient(135deg,#242016,#101010);border:1px solid #665328;border-radius:22px;text-align:center}
-.hero h1{font-size:27px}
-.hero p{color:#aaa}
-.gold{color:#d4af37}
-input{display:block;width:92%;margin:20px auto;padding:15px;border:1px solid #444;border-radius:14px;background:#171717;color:white;font-size:16px}
-.categories{display:flex;gap:8px;overflow-x:auto;padding:15px}
-button{cursor:pointer;font-size:14px;border:0;border-radius:12px;padding:12px}
-.categories button{background:#191919;color:white;white-space:nowrap;border:1px solid #444}
-.categories button.active{background:#d4af37;color:black}
-h2{padding:0 16px;font-size:21px}
-.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:15px}
-.product{background:#151515;border:1px solid #333;border-radius:18px;padding:14px}
-.photo{font-size:65px;text-align:center;padding:24px 0;background:#202020;border-radius:12px}
-.product h3{font-size:16px;min-height:38px}
-.price{color:#d4af37;font-size:19px;font-weight:bold}
-.buy{background:#d4af37;color:black;font-weight:bold;width:100%;margin-top:12px}
-.note{font-size:12px;color:#aaa;padding:0 16px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#111;border-top:1px solid #665328;padding:15px 5px calc(15px + env(safe-area-inset-bottom))}
-nav button{background:transparent;color:#d4af37}
-#cart{padding:16px}
-.item{background:#191919;border-radius:12px;padding:15px;margin-bottom:10px}
-.item button{background:#333;color:white;margin:5px}
-footer{text-align:center;color:#887443;padding:25px;font-size:12px}
+html{scroll-behavior:smooth}
+body{
+margin:0;
+background:var(--bg);
+color:white;
+font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+padding-bottom:115px;
+}
+button,input{font:inherit}
+button{cursor:pointer;border:0}
+header{
+padding:28px 12px 20px;
+text-align:center;
+}
+.logo{
+color:var(--gold);
+font-size:25px;
+font-weight:800;
+letter-spacing:3px;
+}
+.subtitle{
+color:#999;
+font-size:10px;
+letter-spacing:4px;
+margin-top:8px;
+}
+.hero{
+position:relative;
+overflow:hidden;
+margin:12px 15px;
+padding:34px 22px;
+border:1px solid #665328;
+border-radius:24px;
+background:radial-gradient(ellipse at top right,#45351a,#17140e 55%,#101010);
+}
+.hero small{
+color:var(--gold);
+letter-spacing:3px;
+font-size:10px;
+}
+.hero h1{
+font-size:32px;
+line-height:1.12;
+margin:20px 0 12px;
+}
+.hero p{
+color:#bbb;
+font-size:14px;
+line-height:1.5;
+}
+.gold{color:var(--gold)}
+.primary{
+background:linear-gradient(120deg,#f3d87c,#c49b29);
+color:#080808;
+font-weight:750;
+padding:14px;
+border-radius:12px;
+}
+.hero .primary{margin-top:12px}
+.benefits{
+display:flex;
+justify-content:space-around;
+gap:8px;
+padding:20px 10px;
+color:#bbb;
+font-size:11px;
+text-align:center;
+}
+.benefits span{
+display:block;
+color:var(--gold);
+font-size:21px;
+margin-bottom:6px;
+}
+#search{
+display:block;
+width:calc(100% - 30px);
+margin:10px 15px;
+padding:16px;
+border:1px solid #383838;
+border-radius:15px;
+background:#171717;
+color:white;
+font-size:16px;
+outline:none;
+}
+#search:focus{border-color:var(--gold)}
+.categories{
+display:flex;
+gap:8px;
+overflow-x:auto;
+padding:15px;
+scrollbar-width:none;
+}
+.categories::-webkit-scrollbar{display:none}
+.categories button{
+white-space:nowrap;
+background:#181818;
+color:#ddd;
+border:1px solid #333;
+border-radius:12px;
+padding:11px 15px;
+font-size:13px;
+}
+.categories button.active{
+background:var(--gold);
+color:black;
+border-color:var(--gold);
+}
+h2{
+font-size:23px;
+margin:18px 15px 10px;
+}
+.note{
+font-size:12px;
+line-height:1.5;
+color:#999;
+margin:10px 15px;
+}
+.products{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:12px;
+padding:15px;
+}
+.product{
+position:relative;
+overflow:hidden;
+background:var(--card);
+border:1px solid #303030;
+border-radius:19px;
+padding:11px;
+animation:appear .3s ease;
+}
+@keyframes appear{
+from{opacity:0;transform:translateY(6px)}
+to{opacity:1;transform:translateY(0)}
+}
+.photo{
+display:flex;
+align-items:center;
+justify-content:center;
+position:relative;
+height:155px;
+background:radial-gradient(ellipse,#383838,#1b1b1b);
+border-radius:13px;
+overflow:hidden;
+font-size:64px;
+cursor:pointer;
+}
+.photo img{
+width:100%;
+height:100%;
+object-fit:contain;
+padding:10px;
+}
+.heart{
+position:absolute;
+z-index:2;
+right:8px;
+top:8px;
+width:35px;
+height:35px;
+border-radius:50%;
+background:#111d;
+color:white;
+font-size:23px;
+}
+.heart.active{color:var(--gold)}
+.brand{
+font-size:10px;
+letter-spacing:2px;
+color:var(--gold);
+margin-top:13px;
+}
+.product h3{
+font-size:15px;
+line-height:1.35;
+min-height:40px;
+margin:7px 0;
+}
+.spec{
+font-size:11px;
+line-height:1.5;
+color:#aaa;
+min-height:34px;
+}
+.price{
+color:var(--gold);
+font-size:19px;
+font-weight:750;
+margin:10px 0;
+}
+.buy{width:100%;font-size:13px}
+.details{
+width:100%;
+background:transparent;
+color:#aaa;
+font-size:12px;
+padding:12px 0 3px;
+}
+nav{
+position:fixed;
+z-index:10;
+bottom:0;
+left:0;
+right:0;
+display:flex;
+justify-content:space-around;
+background:#111;
+border-top:1px solid #665328;
+padding:12px 3px calc(12px + env(safe-area-inset-bottom));
+}
+nav button{
+flex:1;
+background:transparent;
+color:#999;
+font-size:10px;
+padding:5px 0;
+}
+nav button.active{color:var(--gold)}
+.navicon{
+display:block;
+font-size:24px;
+margin-bottom:5px;
+}
+#cart,#favorites{padding:10px 15px}
+.item{
+display:flex;
+gap:12px;
+background:#171717;
+border:1px solid #303030;
+border-radius:16px;
+padding:12px;
+margin-bottom:12px;
+}
+.thumb{
+width:76px;
+height:90px;
+flex-shrink:0;
+font-size:36px;
+}
+.iteminfo{flex:1;min-width:0}
+.iteminfo b{font-size:14px}
+.controls{
+display:flex;
+align-items:center;
+gap:8px;
+flex-wrap:wrap;
+}
+.controls button{
+background:#333;
+color:white;
+padding:9px 13px;
+border-radius:9px;
+}
+.controls .remove{
+background:transparent;
+color:#aaa;
+font-size:11px;
+}
+.summary{
+background:#181818;
+padding:18px;
+border-radius:17px;
+border:1px solid #393122;
+}
+.summary .primary{width:100%}
+.empty{
+padding:50px 15px;
+text-align:center;
+color:#999;
+grid-column:1/-1;
+}
+footer{
+text-align:center;
+color:#887443;
+font-size:11px;
+padding:30px 10px;
+letter-spacing:1px;
+}
+.overlay{
+position:fixed;
+inset:0;
+z-index:30;
+background:#000b;
+display:flex;
+align-items:flex-end;
+}
+.sheet{
+width:100%;
+max-height:85dvh;
+overflow:auto;
+background:#181818;
+border:1px solid #665328;
+border-radius:25px 25px 0 0;
+padding:22px 20px calc(25px + env(safe-area-inset-bottom));
+}
+.sheet .photo{height:240px}
+.sheet h2{margin:18px 0 8px}
+.sheet p{color:#bbb;line-height:1.6}
+.close{
+float:right;
+background:#333;
+color:white;
+border-radius:50%;
+width:34px;
+height:34px;
+font-size:20px;
+margin-bottom:12px;
+}
+.toast{
+position:fixed;
+bottom:100px;
+left:50%;
+transform:translateX(-50%);
+background:var(--gold);
+color:black;
+padding:13px 20px;
+border-radius:14px;
+font-weight:bold;
+font-size:13px;
+z-index:50;
+white-space:nowrap;
+}
 [hidden]{display:none!important}
+@media(min-width:650px){
+.products{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
 
-<header>♛ IMPERIUM TECH</header>
+<header>
+<div class="logo">♛ IMPERIUM TECH</div>
+<div class="subtitle">PREMIUM ELECTRONICS</div>
+</header>
 
 <section id="shop">
+
 <div class="hero">
-<div class="gold">PREMIUM ELECTRONICS</div>
-<h1>Технології нового рівня</h1>
-<p>Обирай найкраще. Відчуй перевагу.</p>
+<small>IMPERIUM COLLECTION</small>
+<h1>Технології<br>нового <span class="gold">рівня.</span></h1>
+<p>Обирай найкраще.<br>Відчуй перевагу.</p>
+<button class="primary" onclick="catalog()">Перейти до каталогу →</button>
 </div>
 
-<input id="search" placeholder="🔍 Пошук товарів..." oninput="render()">
+<div class="benefits">
+<div><span>◇</span>Преміум техніка</div>
+<div><span>♧</span>Доставка Україною</div>
+<div><span>✓</span>Зручний вибір</div>
+</div>
+
+<input id="search" type="search" placeholder="⌕ Пошук товарів..." oninput="render()">
 
 <div class="categories" id="categories"></div>
 
 <h2>Каталог товарів</h2>
 <p class="note">Демонстраційний каталог. Ціни та наявність тестові.</p>
 <div class="products" id="products"></div>
+
+</section>
+
+<section id="favorites" hidden>
+<h2>♡ Обране</h2>
+<div class="products" id="favoriteProducts"></div>
 </section>
 
 <section id="cart" hidden>
-<h2>🛒 Ваш кошик</h2>
+<h2>Ваш кошик</h2>
 <div id="items"></div>
+<div class="summary">
 <h3 id="total"></h3>
-<button class="buy" onclick="checkout()">Оформити замовлення</button>
+<button class="primary" onclick="checkout()">Оформити замовлення →</button>
 <p class="note">Прийом реальних замовлень ще не підключено.</p>
+</div>
 </section>
 
-<footer>IMPERIUM TECH © 2026</footer>
+<footer>♛ IMPERIUM TECH © 2026</footer>
 
 <nav>
-<button onclick="home()">⌂<br>Головна</button>
-<button onclick="catalog()">▦<br>Каталог</button>
-<button onclick="openCart()">🛒<br>Кошик (<span id="count">0</span>)</button>
+<button id="navHome" class="active" onclick="home()">
+<span class="navicon">⌂</span>Головна
+</button>
+<button id="navCatalog" onclick="catalog()">
+<span class="navicon">▦</span>Каталог
+</button>
+<button id="navFavorites" onclick="openFavorites()">
+<span class="navicon">♡</span>Обране
+</button>
+<button id="navCart" onclick="openCart()">
+<span class="navicon">🛒</span>Кошик (<span id="count">0</span>)
+</button>
 </nav>
 
+<div class="overlay" id="modal" hidden onclick="if(event.target===this)closeDetails()">
+<div class="sheet" id="detailContent"></div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
 <script>
+const tg=window.Telegram?.WebApp;
+if(tg){
+tg.ready();
+tg.expand();
+}
+
 const goods=[
-{id:1,name:"iPhone 16 Pro",cat:"Смартфони",price:49999,icon:"📱"},
-{id:2,name:"Samsung Galaxy S25",cat:"Смартфони",price:35999,icon:"📱"},
-{id:3,name:"MacBook Air M4",cat:"Ноутбуки",price:54999,icon:"💻"},
-{id:4,name:"Apple Watch Series 10",cat:"Годинники",price:18999,icon:"⌚"},
-{id:5,name:"AirPods Pro 2",cat:"Навушники",price:10999,icon:"🎧"},
-{id:6,name:"Power Bank 20000 mAh",cat:"Аксесуари",price:1499,icon:"🔋"}
+{
+id:1,
+name:"iPhone 16 Pro",
+brand:"APPLE",
+cat:"Смартфони",
+price:49999,
+icon:"📱",
+image:"images/iphone16pro.jpg",
+spec:"6.3″ OLED • A18 Pro",
+description:"Потужний смартфон Apple з титановим корпусом, дисплеєм Super Retina XDR та професійною системою камер."
+},
+{
+id:2,
+name:"Samsung Galaxy S25",
+brand:"SAMSUNG",
+cat:"Смартфони",
+price:35999,
+icon:"📱",
+image:"images/galaxys25.jpg",
+spec:"6.2″ AMOLED • Snapdragon",
+description:"Флагманський смартфон Samsung із яскравим дисплеєм, потужним процесором та функціями Galaxy AI."
+},
+{
+id:3,
+name:"MacBook Air M4",
+brand:"APPLE",
+cat:"Ноутбуки",
+price:54999,
+icon:"💻",
+image:"images/macbookair.jpg",
+spec:"Apple M4 • Liquid Retina",
+description:"Тонкий та легкий ноутбук Apple для роботи, навчання і творчості."
+},
+{
+id:4,
+name:"Apple Watch Series 10",
+brand:"APPLE",
+cat:"Годинники",
+price:18999,
+icon:"⌚",
+image:"images/applewatch.jpg",
+spec:"OLED • Fitness • watchOS",
+description:"Розумний годинник для активного життя, тренувань та щоденних сповіщень."
+},
+{
+id:5,
+name:"AirPods Pro 2",
+brand:"APPLE",
+cat:"Навушники",
+price:10999,
+icon:"🎧",
+image:"images/airpodspro.jpg",
+spec:"ANC • Apple H2",
+description:"Бездротові навушники з активним шумозаглушенням та адаптивним звуком."
+},
+{
+id:6,
+name:"Power Bank 20000 mAh",
+brand:"ACCESSORIES",
+cat:"Аксесуари",
+price:1499,
+icon:"🔋",
+image:"images/powerbank.jpg",
+spec:"20000 mAh",
+description:"Портативний зовнішній акумулятор для заряджання пристроїв у дорозі."
+}
 ];
 
 const cats=["Усі","Смартфони","Ноутбуки","Годинники","Навушники","Аксесуари"];
-let selected="Усі";
-let basket={};
-
-try{
-basket=JSON.parse(localStorage.getItem("imperiumCart")||"{}")||{};
-}catch(e){basket={};}
-
+const el=id=>document.getElementById(id);
 const money=n=>n.toLocaleString("uk-UA")+" ₴";
 
+function load(key,fallback){
+try{
+return JSON.parse(localStorage.getItem(key))??fallback;
+}catch(e){return fallback}
+}
+
+let basket=load("imperiumCart",{});
+if(!basket||typeof basket!=="object"||Array.isArray(basket))basket={};
+
+goods.forEach(p=>{
+basket[p.id]=Math.max(0,Math.floor(Number(basket[p.id])||0));
+});
+
+let favorites=load("imperiumFavorites",[]);
+if(!Array.isArray(favorites))favorites=[];
+
+let selected="Усі";
+let toastTimer;
+
+function save(){
+try{
+localStorage.setItem("imperiumCart",JSON.stringify(basket));
+localStorage.setItem("imperiumFavorites",JSON.stringify(favorites));
+}catch(e){}
+}
+
+function photo(p,cls="photo"){
+return `<div class="${cls}">
+<img src="${p.image}" alt="${p.name}" loading="lazy"
+onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+<span hidden>${p.icon}</span>
+</div>`;
+}
+
+function card(p){
+return `<article class="product">
+<button class="heart ${favorites.includes(p.id)?'active':''}" aria-label="Обране" onclick="toggleFavorite(${p.id})">${favorites.includes(p.id)?'♥':'♡'}</button>
+<div onclick="showDetails(${p.id})">${photo(p)}</div>
+<div class="brand">${p.brand}</div>
+<h3 onclick="showDetails(${p.id})">${p.name}</h3>
+<div class="spec">${p.spec}</div>
+<div class="price">${money(p.price)}</div>
+<button class="primary buy" onclick="add(${p.id})">+ У кошик</button>
+<button class="details" onclick="showDetails(${p.id})">Детальніше →</button>
+</article>`;
+}
+
 function render(){
-document.getElementById("categories").innerHTML=cats.map((c,i)=>
+el("categories").innerHTML=cats.map((c,i)=>
 `<button class="${selected===c?'active':''}" onclick="choose(${i})">${c}</button>`).join("");
 
-const q=document.getElementById("search").value.toLowerCase();
+const q=el("search").value.trim().toLowerCase();
 
 const filtered=goods.filter(p=>
 (selected==="Усі"||p.cat===selected)&&
-p.name.toLowerCase().includes(q));
+(p.name+" "+p.brand+" "+p.spec).toLowerCase().includes(q));
 
-document.getElementById("products").innerHTML=filtered.map(p=>`
-<div class="product">
-<div class="photo">${p.icon}</div>
-<h3>${p.name}</h3>
-<div class="price">${money(p.price)}</div>
-<button class="buy" onclick="add(${p.id},this)">+ У кошик</button>
-</div>`).join("")||"<p>Товарів не знайдено</p>";
+el("products").innerHTML=filtered.map(card).join("")||
+'<div class="empty">Товарів не знайдено</div>';
+
+el("favoriteProducts").innerHTML=goods.filter(p=>favorites.includes(p.id)).map(card).join("")||
+'<div class="empty">♡<br><br>Тут будуть ваші обрані товари</div>';
 
 update();
 }
@@ -115,74 +565,138 @@ update();
 function choose(i){
 selected=cats[i];
 render();
+el("categories").children[i]?.scrollIntoView({block:"nearest",inline:"nearest"});
 }
 
-function add(id,btn){
+function notify(text){
+el("toast").textContent=text;
+el("toast").hidden=false;
+clearTimeout(toastTimer);
+toastTimer=setTimeout(()=>el("toast").hidden=true,1600);
+}
+
+function add(id){
 basket[id]=(basket[id]||0)+1;
 update();
-btn.textContent="✓ Додано";
-setTimeout(()=>btn.textContent="+ У кошик",900);
+notify("✓ Додано до кошика");
+try{tg?.HapticFeedback?.impactOccurred("light")}catch(e){}
+}
+
+function toggleFavorite(id){
+if(favorites.includes(id)){
+favorites=favorites.filter(x=>x!==id);
+notify("Видалено з обраного");
+}else{
+favorites.push(id);
+notify("♥ Додано до обраного");
+}
+render();
 }
 
 function update(){
-try{
-localStorage.setItem("imperiumCart",JSON.stringify(basket));
-}catch(e){}
-document.getElementById("count").textContent=goods.reduce((s,p)=>s+(basket[p.id]||0),0);
+save();
+el("count").textContent=goods.reduce((s,p)=>s+(basket[p.id]||0),0);
+}
+
+function page(name,nav){
+["shop","cart","favorites"].forEach(id=>el(id).hidden=id!==name);
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+el(nav).classList.add("active");
+window.scrollTo(0,0);
+}
+
+function home(){
+page("shop","navHome");
+}
+
+function catalog(){
+page("shop","navCatalog");
+el("search").scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function openFavorites(){
+render();
+page("favorites","navFavorites");
 }
 
 function openCart(){
-document.getElementById("shop").hidden=true;
-document.getElementById("cart").hidden=false;
+page("cart","navCart");
+renderCart();
+}
+
+function renderCart(){
 let sum=0;
 let html="";
+
 goods.forEach(p=>{
 const qty=basket[p.id]||0;
 if(!qty)return;
 sum+=p.price*qty;
+
 html+=`<div class="item">
-<b>${p.icon} ${p.name}</b>
-<p>${money(p.price*qty)}</p>
+${photo(p,"photo thumb")}
+<div class="iteminfo">
+<b>${p.name}</b>
+<div class="price">${money(p.price*qty)}</div>
+<div class="controls">
 <button onclick="change(${p.id},-1)">−</button>
-${qty}
+<span>${qty}</span>
 <button onclick="change(${p.id},1)">+</button>
-<button onclick="removeItem(${p.id})">Видалити</button>
+<button class="remove" onclick="removeItem(${p.id})">Видалити</button>
+</div>
+</div>
 </div>`;
 });
-document.getElementById("items").innerHTML=html||"Ваш кошик порожній";
-document.getElementById("total").textContent="Разом: "+money(sum);
-window.scrollTo(0,0);
+
+el("items").innerHTML=html||
+'<div class="empty">🛒<br><br>Ваш кошик порожній</div>';
+
+el("total").textContent="Разом: "+money(sum);
 }
 
 function change(id,n){
 basket[id]=Math.max(0,(basket[id]||0)+n);
 update();
-openCart();
+renderCart();
 }
 
 function removeItem(id){
 delete basket[id];
 update();
-openCart();
+renderCart();
 }
 
-function home(){
-document.getElementById("shop").hidden=false;
-document.getElementById("cart").hidden=true;
-window.scrollTo(0,0);
+function showDetails(id){
+const p=goods.find(x=>x.id===id);
+if(!p)return;
+
+el("detailContent").innerHTML=`
+<button class="close" onclick="closeDetails()">×</button>
+<div style="clear:both"></div>
+${photo(p)}
+<div class="brand">${p.brand}</div>
+<h2>${p.name}</h2>
+<p>${p.spec}</p>
+<p>${p.description}</p>
+<div class="price">${money(p.price)}</div>
+<button class="primary buy" onclick="add(${p.id})">+ Додати у кошик</button>
+<p class="note">Демонстраційна пропозиція</p>`;
+
+el("modal").hidden=false;
+document.body.style.overflow="hidden";
 }
 
-function catalog(){
-home();
-document.getElementById("search").scrollIntoView();
+function closeDetails(){
+el("modal").hidden=true;
+document.body.style.overflow="";
 }
 
 function checkout(){
 if(!goods.some(p=>basket[p.id]>0)){
-alert("Ваш кошик порожній");
+notify("Ваш кошик порожній");
 return;
 }
-alert("Демонстраційний режим. Прийом замовлень буде підключено пізніше.");
+alert("Демонстраційний режим. Прийом реальних замовлень буде підключено пізніше.");
 }
 
 render();
