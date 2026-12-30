@@ -431,7 +431,13 @@ brand:"APPLE",
 cat:"Смартфони",
 price:49999,
 icon:"📱",
-image:"images/iphone16pro.jpg.JPEG",
+image:"images/iphone16pro.png.WEBP",
+images:[
+"images/iphone16pro.png.WEBP",
+"images/iphone16pro-2.png.WEBP",
+"images/iphone16pro-3.png.WEBP",
+"images/iphone16pro-4.png.WEBP"
+],
 spec:"6.3″ OLED • A18 Pro",
 description:"Потужний смартфон Apple з титановим корпусом, дисплеєм Super Retina XDR та професійною системою камер."
 },
@@ -673,7 +679,20 @@ if(!p)return;
 el("detailContent").innerHTML=`
 <button class="close" onclick="closeDetails()">×</button>
 <div style="clear:both"></div>
-${photo(p)}
+${p.images ? `
+<div style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;" onscroll="let n=Math.round(this.scrollLeft/this.clientWidth);this.nextElementSibling.querySelectorAll('span').forEach((s,i)=>s.style.opacity=i===n?'1':'0.3')">
+${p.images.map(src=>`
+<div style="flex:0 0 100%;scroll-snap-align:start;">
+<img src="${src}" style="width:100%;height:280px;object-fit:contain;">
+</div>
+`).join('')}
+</div>
+<div style="display:flex;justify-content:center;gap:8px;padding:12px;">
+${p.images.map((src,i)=>`
+<span style="width:8px;height:8px;border-radius:50%;background:#d4af37;opacity:${i===0?1:0.3}"></span>
+`).join('')}
+</div>
+` : photo(p)}
 <div class="brand">${p.brand}</div>
 <h2>${p.name}</h2>
 <p>${p.spec}</p>
