@@ -1,67 +1,191 @@
 
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IMPERIUM TECH</title>
 <style>
-body {
-  margin: 0;
-  background: #080808;
-  color: white;
-  font-family: Arial, sans-serif;
-  text-align: center;
-}
-header {
-  padding: 30px 15px;
-  color: #d4af37;
-  font-size: 28px;
-  font-weight: bold;
-  letter-spacing: 3px;
-}
-main {
-  padding: 20px;
-}
-h1 {
-  font-size: 30px;
-}
-p {
-  color: #aaaaaa;
-}
-.category {
-  background: #151515;
-  border: 1px solid #333;
-  border-radius: 16px;
-  padding: 24px;
-  margin: 15px 0;
-  font-size: 20px;
-}
-footer {
-  padding: 25px;
-  color: #d4af37;
-  font-size: 12px;
-}
+*{box-sizing:border-box}
+body{margin:0;background:#090909;color:white;font-family:Arial,sans-serif;padding-bottom:100px}
+header{text-align:center;padding:24px;color:#d4af37;font-size:25px;font-weight:bold;letter-spacing:3px}
+.hero{margin:15px;padding:30px 20px;background:linear-gradient(135deg,#242016,#101010);border:1px solid #665328;border-radius:22px;text-align:center}
+.hero h1{font-size:27px}
+.hero p{color:#aaa}
+.gold{color:#d4af37}
+input{display:block;width:92%;margin:20px auto;padding:15px;border:1px solid #444;border-radius:14px;background:#171717;color:white;font-size:16px}
+.categories{display:flex;gap:8px;overflow-x:auto;padding:15px}
+button{cursor:pointer;font-size:14px;border:0;border-radius:12px;padding:12px}
+.categories button{background:#191919;color:white;white-space:nowrap;border:1px solid #444}
+.categories button.active{background:#d4af37;color:black}
+h2{padding:0 16px;font-size:21px}
+.products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:15px}
+.product{background:#151515;border:1px solid #333;border-radius:18px;padding:14px}
+.photo{font-size:65px;text-align:center;padding:24px 0;background:#202020;border-radius:12px}
+.product h3{font-size:16px;min-height:38px}
+.price{color:#d4af37;font-size:19px;font-weight:bold}
+.buy{background:#d4af37;color:black;font-weight:bold;width:100%;margin-top:12px}
+.note{font-size:12px;color:#aaa;padding:0 16px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#111;border-top:1px solid #665328;padding:15px 5px calc(15px + env(safe-area-inset-bottom))}
+nav button{background:transparent;color:#d4af37}
+#cart{padding:16px}
+.item{background:#191919;border-radius:12px;padding:15px;margin-bottom:10px}
+.item button{background:#333;color:white;margin:5px}
+footer{text-align:center;color:#887443;padding:25px;font-size:12px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 
-<header>IMPERIUM TECH</header>
+<header>♛ IMPERIUM TECH</header>
 
-<main>
-<h1>Технологии нового уровня</h1>
-<p>Интернет-магазин электроники</p>
+<section id="shop">
+<div class="hero">
+<div class="gold">PREMIUM ELECTRONICS</div>
+<h1>Технології нового рівня</h1>
+<p>Обирай найкраще. Відчуй перевагу.</p>
+</div>
 
-<div class="category">📱 Смартфоны</div>
-<div class="category">💻 Ноутбуки</div>
-<div class="category">⌚ Умные часы</div>
-<div class="category">🎧 Наушники</div>
-<div class="category">🔌 Аксессуары</div>
+<input id="search" placeholder="🔍 Пошук товарів..." oninput="render()">
 
-</main>
+<div class="categories" id="categories"></div>
+
+<h2>Каталог товарів</h2>
+<p class="note">Демонстраційний каталог. Ціни та наявність тестові.</p>
+<div class="products" id="products"></div>
+</section>
+
+<section id="cart" hidden>
+<h2>🛒 Ваш кошик</h2>
+<div id="items"></div>
+<h3 id="total"></h3>
+<button class="buy" onclick="checkout()">Оформити замовлення</button>
+<p class="note">Прийом реальних замовлень ще не підключено.</p>
+</section>
 
 <footer>IMPERIUM TECH © 2026</footer>
 
+<nav>
+<button onclick="home()">⌂<br>Головна</button>
+<button onclick="catalog()">▦<br>Каталог</button>
+<button onclick="openCart()">🛒<br>Кошик (<span id="count">0</span>)</button>
+</nav>
+
+<script>
+const goods=[
+{id:1,name:"iPhone 16 Pro",cat:"Смартфони",price:49999,icon:"📱"},
+{id:2,name:"Samsung Galaxy S25",cat:"Смартфони",price:35999,icon:"📱"},
+{id:3,name:"MacBook Air M4",cat:"Ноутбуки",price:54999,icon:"💻"},
+{id:4,name:"Apple Watch Series 10",cat:"Годинники",price:18999,icon:"⌚"},
+{id:5,name:"AirPods Pro 2",cat:"Навушники",price:10999,icon:"🎧"},
+{id:6,name:"Power Bank 20000 mAh",cat:"Аксесуари",price:1499,icon:"🔋"}
+];
+
+const cats=["Усі","Смартфони","Ноутбуки","Годинники","Навушники","Аксесуари"];
+let selected="Усі";
+let basket={};
+
+try{
+basket=JSON.parse(localStorage.getItem("imperiumCart")||"{}")||{};
+}catch(e){basket={};}
+
+const money=n=>n.toLocaleString("uk-UA")+" ₴";
+
+function render(){
+document.getElementById("categories").innerHTML=cats.map((c,i)=>
+`<button class="${selected===c?'active':''}" onclick="choose(${i})">${c}</button>`).join("");
+
+const q=document.getElementById("search").value.toLowerCase();
+
+const filtered=goods.filter(p=>
+(selected==="Усі"||p.cat===selected)&&
+p.name.toLowerCase().includes(q));
+
+document.getElementById("products").innerHTML=filtered.map(p=>`
+<div class="product">
+<div class="photo">${p.icon}</div>
+<h3>${p.name}</h3>
+<div class="price">${money(p.price)}</div>
+<button class="buy" onclick="add(${p.id},this)">+ У кошик</button>
+</div>`).join("")||"<p>Товарів не знайдено</p>";
+
+update();
+}
+
+function choose(i){
+selected=cats[i];
+render();
+}
+
+function add(id,btn){
+basket[id]=(basket[id]||0)+1;
+update();
+btn.textContent="✓ Додано";
+setTimeout(()=>btn.textContent="+ У кошик",900);
+}
+
+function update(){
+try{
+localStorage.setItem("imperiumCart",JSON.stringify(basket));
+}catch(e){}
+document.getElementById("count").textContent=goods.reduce((s,p)=>s+(basket[p.id]||0),0);
+}
+
+function openCart(){
+document.getElementById("shop").hidden=true;
+document.getElementById("cart").hidden=false;
+let sum=0;
+let html="";
+goods.forEach(p=>{
+const qty=basket[p.id]||0;
+if(!qty)return;
+sum+=p.price*qty;
+html+=`<div class="item">
+<b>${p.icon} ${p.name}</b>
+<p>${money(p.price*qty)}</p>
+<button onclick="change(${p.id},-1)">−</button>
+${qty}
+<button onclick="change(${p.id},1)">+</button>
+<button onclick="removeItem(${p.id})">Видалити</button>
+</div>`;
+});
+document.getElementById("items").innerHTML=html||"Ваш кошик порожній";
+document.getElementById("total").textContent="Разом: "+money(sum);
+window.scrollTo(0,0);
+}
+
+function change(id,n){
+basket[id]=Math.max(0,(basket[id]||0)+n);
+update();
+openCart();
+}
+
+function removeItem(id){
+delete basket[id];
+update();
+openCart();
+}
+
+function home(){
+document.getElementById("shop").hidden=false;
+document.getElementById("cart").hidden=true;
+window.scrollTo(0,0);
+}
+
+function catalog(){
+home();
+document.getElementById("search").scrollIntoView();
+}
+
+function checkout(){
+if(!goods.some(p=>basket[p.id]>0)){
+alert("Ваш кошик порожній");
+return;
+}
+alert("Демонстраційний режим. Прийом замовлень буде підключено пізніше.");
+}
+
+render();
+</script>
 </body>
 </html>
-
